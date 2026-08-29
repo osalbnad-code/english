@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Speaking — ascolta, ripeti, controlla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16243C; --ink-soft:#5A6A80; --paper:#E9ECEF; --card:#FFFFFF;
+  --red:#C4402C; --green:#2E7D62; --amber:#B07C17; --rule:#D3D9E0; --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Instrument Sans",system-ui,-apple-system,sans-serif;color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    repeating-linear-gradient(to right, rgba(22,36,60,.05) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(to bottom, rgba(22,36,60,.05) 0 1px, transparent 1px 24px);
+  overscroll-behavior:none;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+.app{max-width:620px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.hidden{display:none !important}
+
+/* home */
+.start{padding:28px 20px 40px;flex:1}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+h1{font-family:"Newsreader",Georgia,serif;font-weight:400;font-size:33px;line-height:1.12;margin:10px 0 14px}
+h1 em{font-family:"Caveat",cursive;font-style:normal;color:var(--red);font-size:41px;line-height:.8}
+.lede{color:var(--ink-soft);font-size:14.5px;line-height:1.5;margin:0 0 20px;max-width:46ch}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.row span.lbl{font-size:13px;color:var(--ink-soft);font-weight:500}
+.seg{display:flex;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:3px}
+.seg button{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-soft)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.grid{display:grid;gap:10px}
+.card{display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+  background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 16px;transition:transform .12s,border-color .12s}
+.card:hover{border-color:var(--ink);transform:translateY(-1px)}
+.card .ic{font-size:22px;line-height:1}
+.card .txt{flex:1}
+.card b{display:block;font-size:15px;font-weight:600}
+.card small{color:var(--ink-soft);font-size:13px}
+.card .pc{font-size:12px;color:var(--green);font-weight:600;font-variant-numeric:tabular-nums}
+.startfoot{margin-top:22px;font-size:13px;color:var(--ink-soft);line-height:1.5}
+.linkbtn{text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.warn{margin-top:18px;background:#FBF3E0;border:1px solid #E8D6AA;border-radius:var(--radius);padding:12px 14px;font-size:13px;line-height:1.5;color:#6B5514}
+
+/* barra */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:rgba(233,236,239,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.bar b{font-size:15px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .count{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+/* pratica */
+.wrap{flex:1;padding:20px 16px 30px;display:flex;flex-direction:column}
+.progress{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:12px}
+.prompt{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--red);border-radius:var(--radius);padding:18px}
+.prompt .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:10px}
+.target{font-family:"Newsreader",Georgia,serif;font-size:24px;line-height:1.35}
+.target .miss{color:var(--red);text-decoration:underline;text-decoration-style:wavy;text-decoration-thickness:1px;text-underline-offset:4px}
+.itline{font-size:14.5px;color:var(--ink-soft);margin-top:10px;padding-top:10px;border-top:1px dashed var(--rule);line-height:1.45}
+.tip{margin-top:10px;font-size:13px;color:var(--amber);line-height:1.45}
+.brow{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+.say{font-size:15px;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--rule);background:var(--card);opacity:.85}
+.say:hover{opacity:1;border-color:var(--ink)}
+.say.playing{opacity:1;background:rgba(46,125,98,.14);border-color:var(--green)}
+.reveal{font-size:12.5px;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;font-weight:500;padding:6px 4px}
+
+.micwrap{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.micbig{width:88px;height:88px;border-radius:50%;background:var(--ink);color:#fff;font-size:34px;line-height:1;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(22,36,60,.18)}
+.micbig.rec{background:var(--red);animation:pulse 1.15s infinite}
+.micbig:disabled{opacity:.35}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,64,44,.45)}50%{box-shadow:0 0 0 16px rgba(196,64,44,0)}}
+.michint{font-size:13px;color:var(--ink-soft);text-align:center;line-height:1.45;max-width:34ch}
+.michint.err{color:var(--red)}
+.interim{font-family:"Newsreader",serif;font-size:18px;color:var(--ink-soft);text-align:center;min-height:26px}
+
+.result{margin-top:20px;background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:16px}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.score b{font-size:17px;font-weight:600}
+.score .pct{font-family:"Caveat",cursive;font-size:30px;line-height:.9}
+.score.good b,.score.good .pct{color:var(--green)}
+.score.mid b,.score.mid .pct{color:var(--amber)}
+.score.bad b,.score.bad .pct{color:var(--red)}
+.heard{font-size:13.5px;color:var(--ink-soft);line-height:1.5}
+.heard em{font-family:"Newsreader",serif;font-style:normal;color:var(--ink);font-size:16px}
+.advice{margin-top:10px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.primary{background:var(--ink);color:#fff;border-radius:var(--radius);padding:11px 18px;font-weight:600;font-size:15px}
+.chip{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:500;color:var(--ink-soft)}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.done{text-align:center;padding:30px 10px}
+.done .big{font-family:"Newsreader",serif;font-size:26px;margin-bottom:8px}
+.done p{color:var(--ink-soft);font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══════════ HOME ══════════ -->
+<section class="start" id="viewHome">
+  <div class="eyebrow">Parlare inglese</div>
+  <h1>Ascolta, ripeti,<br><em>controlla la voce</em></h1>
+  <p class="lede">Nessuna chiave, nessun costo: la voce la fanno il telefono e il browser. Scegli un tema, ascolta la frase e dilla ad alta voce — l'app confronta quello che ha sentito con la frase giusta.</p>
+
+  <div class="row">
+    <span class="lbl">Esercizio</span>
+    <div class="seg" id="modeSeg">
+      <button data-mode="repeat" aria-pressed="true">Ascolta e ripeti</button>
+      <button data-mode="translate" aria-pressed="false">Dillo in inglese</button>
+    </div>
+  </div>
+
+  <div class="grid" id="packGrid"></div>
+
+  <div class="warn" id="warnBox"></div>
+  <div class="startfoot">
+    <span id="stats"></span><br>
+    <button class="linkbtn" id="resetAll">Azzera i progressi</button>
+  </div>
+</section>
+
+<!-- ══════════ PRATICA ══════════ -->
+<header class="bar hidden" id="pBar">
+  <button id="back" aria-label="Torna alla home">←</button>
+  <b id="pTitle"></b>
+  <span class="count" id="pScore"></span>
+</header>
+<main class="wrap hidden" id="viewP">
+  <div class="progress" id="pProgress"></div>
+  <div class="prompt" id="pPrompt"></div>
+
+  <div class="micwrap">
+    <button class="micbig" id="mic" aria-label="Parla">🎤</button>
+    <div class="interim" id="interim"></div>
+    <div class="michint" id="michint">Tocca il microfono e ripeti la frase.</div>
+  </div>
+
+  <div id="pResult"></div>
+</main>
+
+</div>
+
+<script>
+/* ═══════════ FRASI ═══════════ */
+const PACKS = [
+{id:"greet",ic:"👋",name:"Saluti e presentazioni",desc:"Chi sei, da dove vieni",items:[
+ ["Good morning! How are you today?","Buongiorno! Come stai oggi?"],
+ ["Hello, my name is Danny.","Ciao, mi chiamo Danny."],
+ ["Nice to meet you.","Piacere di conoscerti."],
+ ["I am from Italy, but I live in Switzerland.","Sono italiano, ma vivo in Svizzera."],
+ ["I am fifty-four years old.","Ho cinquantaquattro anni."],
+ ["This is my wife.","Questa è mia moglie."],
+ ["I have three children.","Ho tre figli."],
+ ["Sorry, I don't understand.","Scusa, non capisco."],
+ ["Can you repeat that, please?","Puoi ripetere, per favore?"],
+ ["Can you speak more slowly?","Puoi parlare più lentamente?"],
+ ["I speak a little English.","Parlo un po' di inglese."],
+ ["What do you do?","Che lavoro fai?"],
+ ["Where are you from?","Di dove sei?"],
+ ["It was nice talking to you.","È stato bello parlare con te."],
+ ["See you tomorrow.","Ci vediamo domani."],
+ ["Have a good day!","Buona giornata!"],
+ ["Thank you very much.","Grazie mille."],
+ ["You are welcome.","Prego."]
+]},
+{id:"cafe",ic:"☕️",name:"Bar e ristorante",desc:"Ordinare, chiedere il conto",items:[
+ ["A coffee, please.","Un caffè, per favore."],
+ ["Can I have a glass of water?","Posso avere un bicchiere d'acqua?"],
+ ["I would like a sandwich.","Vorrei un panino."],
+ ["What do you recommend?","Cosa mi consiglia?"],
+ ["A table for two, please.","Un tavolo per due, per favore."],
+ ["Can I see the menu?","Posso vedere il menù?"],
+ ["I am allergic to nuts.","Sono allergico alla frutta secca."],
+ ["Is this dish spicy?","Questo piatto è piccante?"],
+ ["I don't eat meat.","Non mangio carne."],
+ ["The bill, please.","Il conto, per favore."],
+ ["Can I pay by card?","Posso pagare con la carta?"],
+ ["It was delicious, thank you.","Era buonissimo, grazie."],
+ ["Excuse me, this is not what I ordered.","Mi scusi, non è quello che ho ordinato."],
+ ["Do you have a table outside?","Avete un tavolo fuori?"],
+ ["I will have the fish.","Prendo il pesce."],
+ ["Nothing else, thank you.","Nient'altro, grazie."],
+ ["Can we sit here?","Possiamo sederci qui?"],
+ ["Is breakfast included?","La colazione è compresa?"]
+]},
+{id:"shop",ic:"🛒",name:"Negozi e spesa",desc:"Prezzi, taglie, pagare",items:[
+ ["How much is this?","Quanto costa questo?"],
+ ["That is too expensive.","È troppo caro."],
+ ["Do you have this in a bigger size?","Ce l'ha in una taglia più grande?"],
+ ["Can I try it on?","Posso provarlo?"],
+ ["I am just looking, thank you.","Sto solo guardando, grazie."],
+ ["Where can I pay?","Dove posso pagare?"],
+ ["Do you take cards?","Accettate carte?"],
+ ["Can I have a bag, please?","Posso avere un sacchetto, per favore?"],
+ ["I need two kilos of apples.","Mi servono due chili di mele."],
+ ["Is there a pharmacy near here?","C'è una farmacia qui vicino?"],
+ ["I am looking for a blue shirt.","Sto cercando una camicia blu."],
+ ["Can I have the receipt?","Posso avere lo scontrino?"],
+ ["Do you deliver to my address?","Consegnate al mio indirizzo?"],
+ ["This one is broken.","Questo è rotto."],
+ ["I would like to return this.","Vorrei restituire questo."],
+ ["What time do you close?","A che ora chiudete?"],
+ ["Are you open on Sunday?","Siete aperti la domenica?"],
+ ["I will take it.","Lo prendo."]
+]},
+{id:"travel",ic:"🧳",name:"Viaggi e hotel",desc:"Aereo, treno, camera",items:[
+ ["I have a reservation.","Ho una prenotazione."],
+ ["My name is on the booking.","Il mio nome è sulla prenotazione."],
+ ["What time is check-out?","A che ora è il check-out?"],
+ ["Can I leave my bags here?","Posso lasciare le valigie qui?"],
+ ["The room is very cold.","La camera è molto fredda."],
+ ["The shower does not work.","La doccia non funziona."],
+ ["What time does breakfast start?","A che ora inizia la colazione?"],
+ ["Where is the platform for Zurich?","Dov'è il binario per Zurigo?"],
+ ["A return ticket to London, please.","Un biglietto andata e ritorno per Londra, per favore."],
+ ["Is this seat free?","Questo posto è libero?"],
+ ["My flight is at seven in the morning.","Il mio volo è alle sette di mattina."],
+ ["I lost my suitcase.","Ho perso la valigia."],
+ ["Where is the gate, please?","Dov'è il gate, per favore?"],
+ ["The train is late.","Il treno è in ritardo."],
+ ["I need a taxi to the airport.","Mi serve un taxi per l'aeroporto."],
+ ["How long is the journey?","Quanto dura il viaggio?"],
+ ["Do I have to change trains?","Devo cambiare treno?"],
+ ["Can I have a room with a view?","Posso avere una camera con vista?"]
+]},
+{id:"street",ic:"🧭",name:"In giro per la città",desc:"Indicazioni e mezzi",items:[
+ ["Excuse me, where is the station?","Mi scusi, dov'è la stazione?"],
+ ["Is it far from here?","È lontano da qui?"],
+ ["Go straight on and turn left.","Vada dritto e giri a sinistra."],
+ ["It is on the right, next to the bank.","È sulla destra, accanto alla banca."],
+ ["How do I get to the city centre?","Come arrivo in centro?"],
+ ["Which bus goes to the museum?","Quale autobus va al museo?"],
+ ["I think I am lost.","Credo di essermi perso."],
+ ["Can you show me on the map?","Me lo può mostrare sulla mappa?"],
+ ["How long does it take on foot?","Quanto ci vuole a piedi?"],
+ ["Is there a car park near here?","C'è un parcheggio qui vicino?"],
+ ["The traffic is terrible today.","Il traffico è terribile oggi."],
+ ["I am waiting for my friend.","Sto aspettando il mio amico."],
+ ["Where can I find a cash machine?","Dove posso trovare un bancomat?"],
+ ["Is this the right way to the park?","È questa la strada giusta per il parco?"],
+ ["It is about ten minutes from here.","È a circa dieci minuti da qui."],
+ ["Take the second street on the right.","Prenda la seconda strada a destra."],
+ ["I usually walk to work.","Di solito vado a lavoro a piedi."],
+ ["The shop is closed today.","Il negozio è chiuso oggi."]
+]},
+{id:"home",ic:"🏠",name:"Casa e giornata",desc:"Abitudini e routine",items:[
+ ["I get up at six every morning.","Mi alzo alle sei ogni mattina."],
+ ["I live in a small village.","Vivo in un piccolo paese."],
+ ["Our house has a big garden.","La nostra casa ha un grande giardino."],
+ ["I work from home.","Lavoro da casa."],
+ ["I usually have coffee for breakfast.","Di solito prendo un caffè a colazione."],
+ ["In the evening I read a book.","La sera leggo un libro."],
+ ["I go for a walk after lunch.","Faccio una passeggiata dopo pranzo."],
+ ["I am cooking dinner now.","Sto preparando la cena adesso."],
+ ["My son studies computer science.","Mio figlio studia informatica."],
+ ["We watch a film together.","Guardiamo un film insieme."],
+ ["I train three times a week.","Mi alleno tre volte a settimana."],
+ ["I go to bed quite early.","Vado a letto piuttosto presto."],
+ ["The weather is nice today.","Oggi il tempo è bello."],
+ ["It is raining again.","Piove di nuovo."],
+ ["I need to do the shopping.","Devo fare la spesa."],
+ ["I am tired this evening.","Sono stanco stasera."],
+ ["Yesterday I stayed at home.","Ieri sono rimasto a casa."],
+ ["Tomorrow I will visit my parents.","Domani andrò a trovare i miei genitori."]
+]},
+{id:"time",ic:"🗓",name:"Tempo e appuntamenti",desc:"Orari, giorni, numeri",items:[
+ ["What time is it?","Che ore sono?"],
+ ["It is half past three.","Sono le tre e mezza."],
+ ["The meeting is at nine o'clock.","La riunione è alle nove."],
+ ["I am free on Thursday afternoon.","Sono libero giovedì pomeriggio."],
+ ["Can we meet next week?","Possiamo vederci la prossima settimana?"],
+ ["I would like to book an appointment.","Vorrei prenotare un appuntamento."],
+ ["Sorry, I am busy that day.","Scusa, quel giorno sono impegnato."],
+ ["I will be there in twenty minutes.","Sarò lì tra venti minuti."],
+ ["The shop opens at eight.","Il negozio apre alle otto."],
+ ["My birthday is in October.","Il mio compleanno è a ottobre."],
+ ["I have been here for four years.","Sono qui da quattro anni."],
+ ["We arrive on Friday evening.","Arriviamo venerdì sera."],
+ ["Let's say six thirty.","Diciamo alle sei e mezza."],
+ ["I am running late, sorry.","Sono in ritardo, scusa."],
+ ["Is Monday all right for you?","Lunedì ti va bene?"],
+ ["It takes about two hours.","Ci vogliono circa due ore."],
+ ["See you on Saturday morning.","Ci vediamo sabato mattina."],
+ ["I need to change the date.","Devo cambiare la data."]
+]},
+{id:"talk",ic:"💬",name:"Chiacchiere e opinioni",desc:"Dire cosa pensi",items:[
+ ["I think it is a good idea.","Penso che sia una buona idea."],
+ ["I am not sure about that.","Non ne sono sicuro."],
+ ["I agree with you.","Sono d'accordo con te."],
+ ["I don't really like it.","Non mi piace molto."],
+ ["That sounds interesting.","Sembra interessante."],
+ ["In my opinion it is too difficult.","Secondo me è troppo difficile."],
+ ["Maybe you are right.","Forse hai ragione."],
+ ["I prefer the other one.","Preferisco l'altro."],
+ ["What do you think about it?","Tu cosa ne pensi?"],
+ ["I really enjoyed the film.","Il film mi è piaciuto molto."],
+ ["It depends on the weather.","Dipende dal tempo."],
+ ["I hope so.","Lo spero."],
+ ["That is a good question.","È una bella domanda."],
+ ["I would like to learn more.","Vorrei imparare di più."],
+ ["It is not a big problem.","Non è un grosso problema."],
+ ["I am glad to hear that.","Sono contento di sentirlo."],
+ ["Let me think about it.","Fammici pensare."],
+ ["I completely forgot about it.","Me ne sono completamente dimenticato."]
+]},
+{id:"sounds",ic:"🔤",name:"Suoni difficili",desc:"Th, h, v/w, finali",items:[
+ ["I think this is the third one.","Penso che questo sia il terzo.","La <b>th</b> di <i>think</i>: punta della lingua tra i denti, solo fiato."],
+ ["Thank you for everything.","Grazie di tutto.","<b>Th</b> sorda in <i>thank</i>, sonora in <i>everything</i>? No: entrambe soffiate, mai «t»."],
+ ["The weather is better than yesterday.","Il tempo è migliore di ieri.","<b>Th</b> sonora di <i>the</i>, <i>weather</i>, <i>than</i>: lingua tra i denti con voce."],
+ ["My mother and my brother are there.","Mia madre e mio fratello sono là.","Quattro <b>th</b> sonore di fila: fai vibrare la gola."],
+ ["I have a house with a big hall.","Ho una casa con un grande ingresso.","La <b>h</b> va soffiata: <i>house</i>, <i>hall</i>. Non è muta come in italiano."],
+ ["He is happy to be here.","È felice di essere qui.","Tre <b>h</b> aspirate. Senza la h, <i>he</i> diventa <i>e</i>."],
+ ["We want a very big window.","Vogliamo una finestra molto grande.","<b>W</b> a labbra arrotondate, <b>v</b> con i denti sul labbro: non scambiarle."],
+ ["Which wine do you want?","Quale vino vuoi?","<i>Wine</i> con la w, non «vain»."],
+ ["I worked and walked a lot.","Ho lavorato e camminato molto.","La <b>-ed</b> qui suona «t» secca: <i>workt</i>, <i>walkt</i>."],
+ ["She asked me and I answered.","Mi ha chiesto e io ho risposto.","<i>Asked</i> finisce in «skt»: niente vocale in fondo."],
+ ["I need three green trees.","Mi servono tre alberi verdi.","La <b>r</b> inglese non vibra: la lingua non tocca il palato."],
+ ["Her sister works in a restaurant.","Sua sorella lavora in un ristorante.","Le <b>r</b> finali in inglese britannico quasi spariscono."],
+ ["It is a very good job.","È un ottimo lavoro.","La <b>j</b> di <i>job</i> è «gi», non «i»."],
+ ["I can see the ship and the sheep.","Vedo la nave e la pecora.","<i>Ship</i> con la i corta, <i>sheep</i> con la i lunga."],
+ ["This is a full bag of food.","Questa è una borsa piena di cibo.","<i>Full</i> vocale corta, <i>food</i> vocale lunga."],
+ ["I live near a very live show.","Vivo vicino a uno spettacolo dal vivo.","Stessa parola, due suoni: verbo «liv», aggettivo «laiv»."],
+ ["Please, sit down on the seat.","Per favore, siediti sul sedile.","<i>Sit</i> breve, <i>seat</i> lunga: cambia tutto."],
+ ["Comfortable and vegetables.","Comodo e verdure.","Due parole accorciate: «CUMF-ta-bl», «VEJ-ta-blz»."],
+ ["I bought a chocolate at the restaurant.","Ho comprato un cioccolato al ristorante.","«CHOK-lat» e «RES-tront»: sillabe che cadono."],
+ ["Wednesday is my favourite day.","Mercoledì è il mio giorno preferito.","<i>Wednesday</i> si dice «WENZ-day»."]
+]}
+];
+
+/* ═══════════ STATO ═══════════ */
+const SKEY = "english-speak:v1";
+let state = {mode:"repeat", done:{}, tries:0, good:0};
+let pack=null, order=[], idx=0, roundGood=0, lastHeard="", answered=false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const hasClaudeStorage = typeof window.storage !== "undefined" && window.storage;
+async function store(v){
+  if(hasClaudeStorage){ try{ await window.storage.set(SKEY, v); return; }catch(e){} }
+  try{ localStorage.setItem(SKEY, v); }catch(e){}
+}
+async function load(){
+  let raw = null;
+  if(hasClaudeStorage){ try{ const r = await window.storage.get(SKEY); if(r&&r.value) raw=r.value; }catch(e){} }
+  if(!raw){ try{ raw = localStorage.getItem(SKEY); }catch(e){} }
+  if(raw){ try{ state = Object.assign(state, JSON.parse(raw)); }catch(e){} }
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.mode===state.mode));
+  renderPacks(); renderStats();
+}
+const save = () => store(JSON.stringify(state));
+
+/* ═══════════ VOCE ═══════════ */
+const VOICE = {
+  tts: typeof speechSynthesis !== "undefined",
+  SR: window.SpeechRecognition || window.webkitSpeechRecognition,
+  voice:null, rec:null
+};
+function pickVoice(){
+  if(!VOICE.tts) return;
+  const vs = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+  if(!vs.length) return;
+  const pref = ["Google UK English Female","Google UK English Male","Samantha","Daniel","Google US English","Karen"];
+  VOICE.voice = vs.find(v=>pref.indexOf(v.name)>=0) || vs.find(v=>/en[-_]GB/i.test(v.lang)) || vs[0];
+}
+if(VOICE.tts){ pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
+
+function speak(text, slow, btn){
+  if(!text || !VOICE.tts) return;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  document.querySelectorAll(".say.playing").forEach(b=>b.classList.remove("playing"));
+  const u = new SpeechSynthesisUtterance(String(text));
+  if(VOICE.voice){ u.voice = VOICE.voice; u.lang = VOICE.voice.lang; } else u.lang = "en-GB";
+  u.rate = slow ? 0.55 : 0.9;
+  if(btn){ btn.classList.add("playing"); const off=()=>btn.classList.remove("playing"); u.onend=off; u.onerror=off; }
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){
+  if(VOICE.tts){ try{ speechSynthesis.cancel(); }catch(e){} }
+  document.querySelectorAll(".say.playing").forEach(b=>b.classList.remove("playing"));
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-say]");
+  if(b) speak(b.dataset.say, b.dataset.slow==="1", b);
+});
+
+/* ═══════════ CONFRONTO ═══════════ */
+const CONTR = {
+  "i'm":"i am","you're":"you are","he's":"he is","she's":"she is","it's":"it is","we're":"we are","they're":"they are",
+  "don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","won't":"will not","isn't":"is not",
+  "aren't":"are not","wasn't":"was not","weren't":"were not","i've":"i have","i'd":"i would","i'll":"i will",
+  "let's":"let us","that's":"that is","there's":"there is","what's":"what is","haven't":"have not","hasn't":"has not"
+};
+const NUM = {"0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight",
+  "9":"nine","10":"ten","11":"eleven","12":"twelve","13":"thirteen","14":"fourteen","15":"fifteen","16":"sixteen",
+  "17":"seventeen","18":"eighteen","19":"nineteen","20":"twenty","30":"thirty","54":"fifty four"};
+const ALT = {"colour":"color","favourite":"favorite","centre":"center","o'clock":"oclock","practise":"practice"};
+
+function tokens(s){
+  let t = String(s||"").toLowerCase().replace(/[’`]/g,"'").replace(/[.,!?;:"()\u2014\u2013]/g," ").replace(/\s+/g," ").trim();
+  let w = t.split(" ").filter(Boolean);
+  const out = [];
+  w.forEach(x => {
+    if(NUM[x]) x = NUM[x];
+    if(CONTR[x]) x = CONTR[x];
+    if(ALT[x]) x = ALT[x];
+    x = x.replace(/-/g," ");
+    x.split(" ").filter(Boolean).forEach(y => out.push(y.replace(/^'+|'+$/g,"")));
+  });
+  return out.filter(Boolean);
+}
+/* LCS: quali parole del target sono state dette */
+function align(target, said){
+  const A = target, B = said, m=A.length, n=B.length;
+  const dp = Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--) for(let j=n-1;j>=0;j--)
+    dp[i][j] = A[i]===B[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  const hit = new Array(m).fill(false);
+  let i=0,j=0;
+  while(i<m && j<n){
+    if(A[i]===B[j]){ hit[i]=true; i++; j++; }
+    else if(dp[i+1][j] >= dp[i][j+1]) i++;
+    else j++;
+  }
+  return hit;
+}
+function evaluate(targetEn, heard){
+  const T = tokens(targetEn), H = tokens(heard);
+  const hit = align(T, H);
+  const ok = hit.filter(Boolean).length;
+  const pct = T.length ? Math.round(ok / T.length * 100) : 0;
+  return {pct, hit, T, missing: T.filter((w,i)=>!hit[i])};
+}
+
+/* ═══════════ HOME ═══════════ */
+function packDone(p){
+  const d = state.done[p.id] || {};
+  return p.items.filter((_,i)=>d[i]).length;
+}
+function renderPacks(){
+  $("packGrid").innerHTML = PACKS.map(p=>{
+    const n = packDone(p);
+    return `<button class="card" data-id="${p.id}"><span class="ic">${p.ic}</span>
+      <span class="txt"><b>${p.name}</b><small>${p.desc} · ${p.items.length} frasi</small></span>
+      <span class="pc">${n?n+"/"+p.items.length:""}</span></button>`;
+  }).join("");
+  $("packGrid").querySelectorAll(".card").forEach(b=>b.onclick=()=>startPack(PACKS.find(p=>p.id===b.dataset.id)));
+}
+function renderStats(){
+  const tot = PACKS.reduce((a,p)=>a+packDone(p),0);
+  const all = PACKS.reduce((a,p)=>a+p.items.length,0);
+  $("stats").textContent = state.tries
+    ? `${tot} frasi su ${all} riuscite · ${state.tries} tentativi · ${Math.round(state.good/state.tries*100)}% buoni`
+    : "Ancora nessun tentativo.";
+}
+function renderWarning(){
+  const w = [];
+  if(!VOICE.tts) w.push("Questo browser non riesce a leggere l'inglese ad alta voce.");
+  if(!VOICE.SR) w.push("Questo browser non gestisce il microfono per il riconoscimento vocale: su Android usa Chrome o Brave, su iPhone Safari.");
+  if(location.protocol !== "https:" && location.hostname !== "localhost")
+    w.push("La pagina non è su <b>https</b>: molti browser bloccano il microfono. Se non funziona, pubblica il file online (GitHub Pages) e aprilo da lì.");
+  $("warnBox").innerHTML = w.length ? w.join("<br><br>") : "";
+  $("warnBox").classList.toggle("hidden", !w.length);
+}
+
+/* ═══════════ PRATICA ═══════════ */
+function startPack(p){
+  pack = p; idx = 0; roundGood = 0;
+  order = p.items.map((_,i)=>i).sort(()=>Math.random()-0.5);
+  show("p");
+  $("pTitle").textContent = p.name;
+  render();
+}
+function show(v){
+  stopSpeak(); stopRec();
+  const map = {home:["viewHome"], p:["pBar","viewP"]};
+  Object.values(map).flat().forEach(id=>$(id).classList.add("hidden"));
+  map[v].forEach(id=>$(id).classList.remove("hidden"));
+  window.scrollTo(0,0);
+}
+function current(){ return pack.items[order[idx]]; }
+
+function render(){
+  if(idx >= order.length){ finish(); return; }
+  answered = false; lastHeard = "";
+  const it = current(), en = it[0], ita = it[1], tip = it[2];
+  $("pProgress").textContent = `Frase ${idx+1} di ${order.length}`;
+  $("pScore").textContent = `${roundGood}/${order.length}`;
+  $("interim").textContent = "";
+  $("pResult").innerHTML = "";
+  $("michint").className = "michint";
+  $("michint").innerHTML = VOICE.SR ? "Tocca il microfono e parla." : "Microfono non disponibile in questo browser.";
+  $("mic").disabled = !VOICE.SR;
+
+  if(state.mode === "repeat"){
+    $("pPrompt").innerHTML = `<div class="lbl">Ascolta e ripeti</div>
+      <div class="target" id="tgt">${esc(en)}</div>
+      <div class="itline">${esc(ita)}</div>
+      ${tip?`<div class="tip">${tip}</div>`:""}
+      <div class="brow">
+        <button class="say" data-say="${esc(en)}">🔊 Ascolta</button>
+        <button class="say" data-say="${esc(en)}" data-slow="1">🐢 Lenta</button>
+      </div>`;
+    setTimeout(()=>speak(en, false, document.querySelector("#pPrompt .say")), 250);
+  }else{
+    $("pPrompt").innerHTML = `<div class="lbl">Dillo in inglese</div>
+      <div class="target">${esc(ita)}</div>
+      <div class="itline hidden" id="solution"></div>
+      ${tip?`<div class="tip">${tip}</div>`:""}
+      <div class="brow"><button class="reveal" id="revealBtn">Mostra la frase</button></div>`;
+    $("revealBtn").onclick = () => {
+      const s = $("solution");
+      s.classList.remove("hidden");
+      s.innerHTML = `<span style="font-family:Newsreader,serif;font-size:18px;color:var(--ink)">${esc(en)}</span>
+        <button class="say" data-say="${esc(en)}" style="margin-left:8px">🔊</button>`;
+      $("revealBtn").classList.add("hidden");
+    };
+  }
+}
+
+function micHint(txt, err){
+  $("michint").innerHTML = txt;
+  $("michint").className = "michint" + (err?" err":"");
+}
+const SR_ERR = {
+  "not-allowed":"Microfono non consentito. Tocca il lucchetto accanto all'indirizzo e autorizza il microfono per questa pagina.",
+  "service-not-allowed":"Il riconoscimento vocale non è consentito qui. Serve una pagina https, fuori dall'anteprima di Claude.",
+  "no-speech":"Non ho sentito nulla. Riprova parlando più vicino al telefono.",
+  "audio-capture":"Nessun microfono disponibile.",
+  "network":"Il riconoscimento vocale ha bisogno di internet e non è riuscito a collegarsi."
+};
+function stopRec(){ if(VOICE.rec){ try{ VOICE.rec.stop(); }catch(e){} } }
+
+function listen(){
+  if(VOICE.rec){ stopRec(); return; }
+  if(!VOICE.SR){ micHint("Questo browser non gestisce il riconoscimento vocale.", true); return; }
+  stopSpeak();
+  const r = new VOICE.SR();
+  r.lang = "en-GB"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 3;
+  let failed = false, finals = [];
+  r.onstart = () => { $("mic").classList.add("rec"); micHint("Ti ascolto…"); $("interim").textContent=""; };
+  r.onresult = e => {
+    let live = "";
+    finals = [];
+    for(let i=0;i<e.results.length;i++){
+      const res = e.results[i];
+      live += res[0].transcript;
+      if(res.isFinal){
+        for(let k=0;k<res.length;k++) finals.push(res[k].transcript);
+      }
+    }
+    $("interim").textContent = live;
+    lastHeard = live.trim();
+  };
+  r.onerror = ev => { failed = true; micHint(SR_ERR[ev.error] || ("Riconoscimento non riuscito ("+ev.error+")."), true); };
+  r.onend = () => {
+    $("mic").classList.remove("rec"); VOICE.rec = null;
+    if(failed) return;
+    if(!lastHeard){ micHint("Non ho sentito nulla. Riprova.", true); return; }
+    micHint("Tocca il microfono per riprovare.");
+    judge(finals.length ? finals : [lastHeard]);
+  };
+  VOICE.rec = r;
+  try{ r.start(); }
+  catch(e){ VOICE.rec=null; $("mic").classList.remove("rec"); micHint("Microfono non disponibile qui.", true); }
+}
+
+function judge(candidates){
+  const it = current(), en = it[0];
+  let best = null;
+  candidates.forEach(c => {
+    const r = evaluate(en, c);
+    if(!best || r.pct > best.pct){ best = r; best.said = c; }
+  });
+  const pct = best.pct;
+  const cls = pct>=85 ? "good" : pct>=60 ? "mid" : "bad";
+  const title = pct>=85 ? "Bene così" : pct>=60 ? "Ci sei quasi" : "Riprova";
+
+  const marked = best.T.map((w,i)=> best.hit[i] ? esc(w) : `<span class="miss">${esc(w)}</span>`).join(" ");
+
+  let advice = "";
+  if(pct >= 85) advice = "Il riconoscitore ha capito quasi tutto: la frase è passata.";
+  else if(best.missing.length) advice = "Non ha colto: <b>" + best.missing.map(esc).join(", ") + "</b>. Riascolta lenta e insisti su quelle parole.";
+  else advice = "Prova a dire la frase tutta di seguito, senza pause lunghe.";
+
+  state.tries++;
+  if(pct >= 85){
+    state.good++;
+    if(!answered){
+      roundGood++;
+      state.done[pack.id] = state.done[pack.id] || {};
+      state.done[pack.id][order[idx]] = true;
+    }
+  }
+  answered = true;
+  save(); $("pScore").textContent = `${roundGood}/${order.length}`;
+
+  $("pResult").innerHTML = `<div class="result">
+    <div class="score ${cls}"><span class="pct">${pct}%</span><b>${title}</b></div>
+    <div class="target" style="font-size:20px">${marked}</div>
+    <div class="heard" style="margin-top:10px">Ha sentito: <em>${esc(best.said)}</em></div>
+    <div class="advice">${advice}</div>
+    <div class="brow">
+      <button class="say" data-say="${esc(en)}">🔊 Ascolta</button>
+      <button class="say" data-say="${esc(en)}" data-slow="1">🐢 Lenta</button>
+    </div>
+    <div class="btns">
+      <button class="primary" id="nextBtn">Prossima →</button>
+      <button class="chip" id="againBtn">Ripeti questa</button>
+    </div>
+  </div>`;
+  $("nextBtn").onclick = () => { idx++; render(); };
+  $("againBtn").onclick = () => { $("pResult").innerHTML=""; $("interim").textContent=""; listen(); };
+  if(state.mode === "translate"){
+    const s = $("solution");
+    if(s && s.classList.contains("hidden")){
+      s.classList.remove("hidden");
+      s.innerHTML = `<span style="font-family:Newsreader,serif;font-size:18px;color:var(--ink)">${esc(en)}</span>`;
+      const rb = $("revealBtn"); if(rb) rb.classList.add("hidden");
+    }
+  }
+}
+
+function finish(){
+  const pct = Math.round(roundGood / order.length * 100);
+  $("pProgress").textContent = "Fine";
+  $("pPrompt").innerHTML = `<div class="done">
+    <div class="big">${roundGood} su ${order.length} · ${pct}%</div>
+    <p>${pct>=80?"Ottimo lavoro. Prova lo stesso tema in modalità «Dillo in inglese»."
+      :pct>=50?"Buon giro. Le frasi rimaste torneranno mescolate al prossimo tentativo."
+      :"Riascolta le frasi lente prima di rifare il giro: cambia molto."}</p>
+    <div class="btns" style="justify-content:center">
+      <button class="primary" id="againAll">Un altro giro</button>
+      <button class="chip" id="homeBtn">Torna alla home</button>
+    </div></div>`;
+  $("pResult").innerHTML = "";
+  $("interim").textContent = "";
+  micHint("");
+  $("againAll").onclick = () => startPack(pack);
+  $("homeBtn").onclick = goHome;
+}
+function goHome(){ show("home"); renderPacks(); renderStats(); }
+
+/* ═══════════ EVENTI ═══════════ */
+$("mic").onclick = listen;
+$("back").onclick = goHome;
+$("modeSeg").querySelectorAll("button").forEach(b => b.onclick = () => {
+  state.mode = b.dataset.mode;
+  $("modeSeg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  save();
+});
+$("resetAll").onclick = () => {
+  if(!confirm("Vuoi azzerare tutti i progressi?")) return;
+  state.done = {}; state.tries = 0; state.good = 0;
+  save(); renderPacks(); renderStats();
+};
+
+/* ═══════════ AVVIO ═══════════ */
+renderWarning();
+load();
+</script>
+</body>
+</html>
