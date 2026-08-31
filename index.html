@@ -548,70 +548,80 @@ function listen(){
   if(!VOICE.SR){ micHint("Questo browser non gestisce il riconoscimento vocale.", true); return; }
   stopSpeak();
 
-  const r = new VOICE.SR();
-  r.lang = "en-GB"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 3;
-
-  const ctl = {r, wantStop:false, failed:false, restarts:0, finalText:"", alts:[], silence:null, maxT:null};
+  /* Il motore chiude la sessione appena crede che tu abbia finito.
+     Qui la riapriamo subito con un'istanza nuova, tenendo il testo già raccolto,
+     finché non sei tu a toccare il microfono per fermarti. */
+  const ctl = {r:null, wantStop:false, failed:false, sessions:0, finalText:"", alts:[], silence:null, maxT:null};
   recCtl = ctl;
 
   const clearTimers = () => { clearTimeout(ctl.silence); clearTimeout(ctl.maxT); };
   const armSilence = () => {
     clearTimeout(ctl.silence);
-    /* chiude da solo dopo una pausa lunga, non alla prima virgola */
-    ctl.silence = setTimeout(() => { ctl.wantStop = true; try{ r.stop(); }catch(e){} }, 2600);
+    ctl.silence = setTimeout(() => { ctl.wantStop = true; try{ ctl.r.stop(); }catch(e){} }, 4000);
   };
-
-  r.onstart = () => {
-    $("mic").classList.add("rec");
-    micHint("Ti ascolto… <b>tocca di nuovo quando hai finito.</b>");
-    $("interim").textContent = "";
-    armSilence();
-    clearTimeout(ctl.maxT);
-    ctl.maxT = setTimeout(() => { ctl.wantStop = true; try{ r.stop(); }catch(e){} }, 20000);
-  };
-
-  r.onresult = e => {
-    let interim = "";
-    for(let i = e.resultIndex; i < e.results.length; i++){
-      const res = e.results[i];
-      if(res.isFinal){
-        ctl.finalText += (ctl.finalText ? " " : "") + res[0].transcript.trim();
-        for(let k = 1; k < res.length; k++) ctl.alts.push(res[k].transcript);
-      }else{
-        interim += res[0].transcript;
-      }
-    }
-    const live = (ctl.finalText + " " + interim).trim();
+  const paint = interim => {
+    const live = (ctl.finalText + " " + (interim||"")).trim();
     $("interim").textContent = live;
-    lastHeard = live;
-    armSilence();
+    if(live) lastHeard = live;
   };
 
-  r.onerror = ev => {
-    /* "no-speech" prima che tu inizi a parlare non è un errore: si riprova da soli */
-    if(ev.error === "no-speech" && !ctl.finalText && ctl.restarts < 3) return;
-    ctl.failed = true;
-    micHint(SR_ERR[ev.error] || ("Riconoscimento non riuscito ("+ev.error+")."), true);
-  };
-
-  r.onend = () => {
-    /* Chrome chiude la sessione da solo: se non hai ancora finito, riparte */
-    if(!ctl.wantStop && !ctl.failed && ctl.restarts < 3){
-      ctl.restarts++;
-      try{ r.start(); return; }catch(e){}
-    }
+  function finish(){
     clearTimers();
     $("mic").classList.remove("rec");
     recCtl = null;
     if(ctl.failed) return;
-    const said = (ctl.finalText || lastHeard || "").trim();
+    const said = (ctl.finalText || "").trim() || (lastHeard||"").trim();
     if(!said){ micHint("Non ho sentito nulla. Riprova.", true); return; }
     micHint("Tocca il microfono per riprovare.");
     judge([said].concat(ctl.alts));
-  };
+  }
 
-  try{ r.start(); }
-  catch(e){ recCtl = null; $("mic").classList.remove("rec"); micHint("Microfono non disponibile qui.", true); }
+  function session(){
+    if(ctl.wantStop || ctl.failed){ finish(); return; }
+    if(ctl.sessions++ > 25){ finish(); return; }
+    const r = new VOICE.SR();
+    ctl.r = r;
+    r.lang = "en-GB"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 3;
+
+    r.onstart = () => {
+      $("mic").classList.add("rec");
+      micHint("Ti ascolto… <b>tocca di nuovo quando hai finito.</b>");
+      armSilence();
+      clearTimeout(ctl.maxT);
+      ctl.maxT = setTimeout(() => { ctl.wantStop = true; try{ r.stop(); }catch(e){} }, 25000);
+    };
+    r.onresult = e => {
+      let interim = "";
+      for(let i = e.resultIndex; i < e.results.length; i++){
+        const res = e.results[i];
+        if(res.isFinal){
+          const t = res[0].transcript.trim();
+          if(t) ctl.finalText += (ctl.finalText ? " " : "") + t;
+          for(let k = 1; k < res.length; k++) ctl.alts.push(res[k].transcript);
+        }else interim += res[0].transcript;
+      }
+      paint(interim);
+      armSilence();
+    };
+    r.onerror = ev => {
+      if(ev.error === "no-speech" || ev.error === "aborted" || ev.error === "network") return;
+      ctl.failed = true;
+      micHint(SR_ERR[ev.error] || ("Riconoscimento non riuscito ("+ev.error+")."), true);
+    };
+    r.onend = () => {
+      if(ctl.wantStop || ctl.failed){ finish(); return; }
+      /* sessione chiusa dal motore mentre stai ancora parlando: si riapre subito */
+      session();
+    };
+    try{ r.start(); }
+    catch(e){
+      /* il motore non era ancora libero: riprova tra un istante */
+      setTimeout(() => { if(recCtl === ctl && !ctl.wantStop) session(); }, 120);
+    }
+  }
+
+  $("interim").textContent = "";
+  session();
 }
 
 function judge(candidates){
