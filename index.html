@@ -538,40 +538,80 @@ const SR_ERR = {
   "audio-capture":"Nessun microfono disponibile.",
   "network":"Il riconoscimento vocale ha bisogno di internet e non è riuscito a collegarsi."
 };
-function stopRec(){ if(VOICE.rec){ try{ VOICE.rec.stop(); }catch(e){} } }
 
+let recCtl = null;
+function stopRec(){
+  if(recCtl){ recCtl.wantStop = true; try{ recCtl.r.stop(); }catch(e){} }
+}
 function listen(){
-  if(VOICE.rec){ stopRec(); return; }
+  if(recCtl){ stopRec(); return; }
   if(!VOICE.SR){ micHint("Questo browser non gestisce il riconoscimento vocale.", true); return; }
   stopSpeak();
+
   const r = new VOICE.SR();
-  r.lang = "en-GB"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 3;
-  let failed = false, finals = [];
-  r.onstart = () => { $("mic").classList.add("rec"); micHint("Ti ascolto…"); $("interim").textContent=""; };
+  r.lang = "en-GB"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 3;
+
+  const ctl = {r, wantStop:false, failed:false, restarts:0, finalText:"", alts:[], silence:null, maxT:null};
+  recCtl = ctl;
+
+  const clearTimers = () => { clearTimeout(ctl.silence); clearTimeout(ctl.maxT); };
+  const armSilence = () => {
+    clearTimeout(ctl.silence);
+    /* chiude da solo dopo una pausa lunga, non alla prima virgola */
+    ctl.silence = setTimeout(() => { ctl.wantStop = true; try{ r.stop(); }catch(e){} }, 2600);
+  };
+
+  r.onstart = () => {
+    $("mic").classList.add("rec");
+    micHint("Ti ascolto… <b>tocca di nuovo quando hai finito.</b>");
+    $("interim").textContent = "";
+    armSilence();
+    clearTimeout(ctl.maxT);
+    ctl.maxT = setTimeout(() => { ctl.wantStop = true; try{ r.stop(); }catch(e){} }, 20000);
+  };
+
   r.onresult = e => {
-    let live = "";
-    finals = [];
-    for(let i=0;i<e.results.length;i++){
+    let interim = "";
+    for(let i = e.resultIndex; i < e.results.length; i++){
       const res = e.results[i];
-      live += res[0].transcript;
       if(res.isFinal){
-        for(let k=0;k<res.length;k++) finals.push(res[k].transcript);
+        ctl.finalText += (ctl.finalText ? " " : "") + res[0].transcript.trim();
+        for(let k = 1; k < res.length; k++) ctl.alts.push(res[k].transcript);
+      }else{
+        interim += res[0].transcript;
       }
     }
+    const live = (ctl.finalText + " " + interim).trim();
     $("interim").textContent = live;
-    lastHeard = live.trim();
+    lastHeard = live;
+    armSilence();
   };
-  r.onerror = ev => { failed = true; micHint(SR_ERR[ev.error] || ("Riconoscimento non riuscito ("+ev.error+")."), true); };
+
+  r.onerror = ev => {
+    /* "no-speech" prima che tu inizi a parlare non è un errore: si riprova da soli */
+    if(ev.error === "no-speech" && !ctl.finalText && ctl.restarts < 3) return;
+    ctl.failed = true;
+    micHint(SR_ERR[ev.error] || ("Riconoscimento non riuscito ("+ev.error+")."), true);
+  };
+
   r.onend = () => {
-    $("mic").classList.remove("rec"); VOICE.rec = null;
-    if(failed) return;
-    if(!lastHeard){ micHint("Non ho sentito nulla. Riprova.", true); return; }
+    /* Chrome chiude la sessione da solo: se non hai ancora finito, riparte */
+    if(!ctl.wantStop && !ctl.failed && ctl.restarts < 3){
+      ctl.restarts++;
+      try{ r.start(); return; }catch(e){}
+    }
+    clearTimers();
+    $("mic").classList.remove("rec");
+    recCtl = null;
+    if(ctl.failed) return;
+    const said = (ctl.finalText || lastHeard || "").trim();
+    if(!said){ micHint("Non ho sentito nulla. Riprova.", true); return; }
     micHint("Tocca il microfono per riprovare.");
-    judge(finals.length ? finals : [lastHeard]);
+    judge([said].concat(ctl.alts));
   };
-  VOICE.rec = r;
+
   try{ r.start(); }
-  catch(e){ VOICE.rec=null; $("mic").classList.remove("rec"); micHint("Microfono non disponibile qui.", true); }
+  catch(e){ recCtl = null; $("mic").classList.remove("rec"); micHint("Microfono non disponibile qui.", true); }
 }
 
 function judge(candidates){
